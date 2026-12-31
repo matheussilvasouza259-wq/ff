@@ -1,0 +1,50 @@
+name: Build ExternalIOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install xcodegen & Rust target
+        run: |
+          brew install xcodegen
+          rustup target add aarch64-apple-ios
+
+      - name: Build RustCore (aarch64-apple-ios)
+        working-directory: RustCore
+        run: cargo build --release --target aarch64-apple-ios
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned .app
+        run: |
+          xcodebuild \
+            -project ExternalIOS.xcodeproj \
+            -scheme ExternalIOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R "build/Build/Products/Release-iphoneos/EXTERNAL IOS.app" Payload/ 2>/dev/null || cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -r ExternalIOS-unsigned.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExternalIOS-unsigned-ipa
+          path: ExternalIOS-unsigned.ipa
