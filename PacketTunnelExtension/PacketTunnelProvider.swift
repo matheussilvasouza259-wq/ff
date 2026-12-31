@@ -22,6 +22,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     override func handleAppMessage(_ messageData: Data, completionHandler: ((Data?) -> Void)?) {
-        completionHandler(messageData)
+        completionHandler?(messageData)
     }
 }
