@@ -19,8 +19,10 @@ targets:
       - path: App
         excludes:
           - "**/*.md"
-    resources:
+          - "Resources/**"
       - path: App/Resources
+        buildPhase: resources
+        type: folder
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.externalios.app
